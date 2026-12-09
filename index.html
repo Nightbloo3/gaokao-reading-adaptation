@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Reading Adaptation</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #243047;
+}
+.container {
+  max-width: 900px;
+  margin: 55px auto;
+  padding: 0 22px;
+}
+header { text-align: center; margin-bottom: 35px; }
+h1 { font-size: 32px; margin-bottom: 10px; }
+.subtitle { color: #718096; font-size: 15px; }
+.panel {
+  background: white;
+  border: 1px solid #e5eaf1;
+  border-radius: 14px;
+  padding: 25px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 16px rgba(30,50,80,.04);
+}
+.panel h2 { font-size: 17px; margin: 0 0 16px; }
+textarea {
+  width: 100%;
+  min-height: 230px;
+  border: 1px solid #dce3ed;
+  border-radius: 9px;
+  padding: 15px;
+  font: 15px/1.7 Arial, sans-serif;
+  resize: vertical;
+  outline: none;
+}
+textarea:focus { border-color: #4778d0; }
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.primary {
+  width: 100%;
+  margin-top: 17px;
+  background: #315fc1;
+  color: white;
+  font-weight: 600;
+}
+.primary:disabled { opacity: .6; cursor: wait; }
+.secondary { background: #edf2f8; color: #34445c; }
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+#result {
+  white-space: pre-wrap;
+  line-height: 1.8;
+  font-size: 15px;
+  min-height: 100px;
+}
+.status { color: #718096; font-size: 13px; margin-top: 12px; }
+footer {
+  text-align: center;
+  color: #98a2b3;
+  font-size: 12px;
+  padding: 20px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>English Reading Adaptation</h1>
+    <div class="subtitle">AI-powered adaptation for Gaokao English reading materials</div>
+  </header>
+
+  <section class="panel">
+    <h2>Original Reading Passage</h2>
+    <textarea id="passage" placeholder="Paste your English reading passage here..."></textarea>
+    <button class="primary" id="adaptBtn" onclick="adaptText()">Adapt My Passage</button>
+    <div class="status" id="status">Enter your passage to get started.</div>
+  </section>
+
+  <section class="panel">
+    <div class="actions">
+      <h2>Adapted Reading Passage</h2>
+      <button class="secondary" onclick="copyResult()">Copy Result</button>
+    </div>
+    <div id="result">Your adapted passage will appear here.</div>
+  </section>
+
+  <footer>
+    English Reading Adaptation Tool · Powered by a Fine-tuned Qwen Model
+  </footer>
+</div>
+
+<script>
+// IMPORTANT: Replace this with your AutoDL public API address.
+const API_URL = "https://u1080808-ha61mo1cnj82bldd0ehfchgb8j2jrqfn-a65c-3bbe52bd.bjb2.seetacloud.com:8443/api/adapt";
+
+async function adaptText() {
+  const passage = document.getElementById("passage").value.trim();
+  const button = document.getElementById("adaptBtn");
+  const status = document.getElementById("status");
+  const result = document.getElementById("result");
+
+  if (!passage) {
+    status.textContent = "Please enter an English passage first.";
+    return;
+  }
+
+  if (API_URL.includes("YOUR_AUTODL_PUBLIC_API_URL")) {
+    status.textContent = "Please configure the API address first.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Adapting...";
+  status.textContent = "The model is processing your passage. Please wait...";
+  result.textContent = "";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: passage })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Request failed.");
+    }
+
+    result.textContent = data.result;
+    status.textContent = "Adaptation completed successfully.";
+  } catch (error) {
+    status.textContent = "Error: " + error.message;
+    result.textContent = "Unable to generate the adapted passage. Please try again.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Adapt My Passage";
+  }
+}
+
+async function copyResult() {
+  const text = document.getElementById("result").textContent;
+  if (!text || text === "Your adapted passage will appear here.") return;
+
+  try {
+    await navigator.clipboard.writeText(text);
+    document.getElementById("status").textContent = "Result copied!";
+  } catch {
+    document.getElementById("status").textContent = "Unable to copy automatically.";
+  }
+}
+</script>
+</body>
+</html>
