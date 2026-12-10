@@ -144,7 +144,7 @@ async function adaptText() {
       throw new Error(data.detail || "Request failed.");
     }
 
-    result.textContent = data.result;
+    result.textContent = data.adapted_text;
     status.textContent = "Adaptation completed successfully.";
   } catch (error) {
     status.textContent = "Error: " + error.message;
